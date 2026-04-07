@@ -18,7 +18,17 @@ app.use("/activations", activationRoutes);
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   console.error("Error:", err.message);
 
-  return res.status(500).json({ error: err.message });
+  let status = 500;
+
+  if (err.message.includes("not found")) status = 404;
+  else if (
+    err.message.includes("expired") ||
+    err.message.includes("limit reached") ||
+    err.message.includes("already used")
+  )
+    status = 400;
+
+  return res.status(status).json({ error: err.message });
 });
 
 app.listen(env.PORT, () => {
